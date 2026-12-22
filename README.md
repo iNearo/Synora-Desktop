@@ -14,7 +14,7 @@
 | 🔥 **خريطة التصويب** | الاتجاهات والمسافات اللي تتكرر فيها أخطاؤك |
 | 🕸️ **رادار المهارات** | تقدير ثماني مهارات ومقارنتها بلعبك السابق |
 | 📈 **التطور** | إحصائيات يومية وأسبوعية وشهرية ومقارنة الجلسات |
-| 🗺️ **التدريب** | مابات من مكتبتك تناسب هدفك ومشكلتك |
+| 🗺️ **التدريب** | مابات من مكتبتك، ومابات Ranked جديدة بمستواك مع **تحميل مباشر** ينضاف لـ osu! بعد ما تخلص لعبتك |
 | 🌐 **عربي وإنجليزي** | إعداد سريع لأول تشغيل واكتشاف مجلد اللعبة |
 
 ### التشغيل
@@ -34,11 +34,11 @@
 <a id="english"></a>
 ## English
 
-Synora is a local replay coach for osu!lazer standard on Windows. After each completed play it explains misses, timing, cursor movement and recurring patterns. It includes slow-motion miss replay, an aim heatmap, an eight-axis skill estimate, progress statistics and practice suggestions from your installed maps. There are no accounts, subscriptions or model downloads.
+Synora is a local replay coach for osu!lazer standard on Windows. After each completed play it explains misses, timing, cursor movement and recurring patterns. It includes slow-motion miss replay, an aim heatmap, an eight-axis skill estimate, progress statistics and practice suggestions from your installed maps, plus new ranked maps at your level with one-click download that imports into osu!lazer after your current play. There are no accounts, subscriptions or model downloads.
 
 **Requirements:** Windows 10/11 x64, Microsoft Edge WebView2 Runtime and osu!lazer. Synora is unsigned, so Windows SmartScreen may ask you to confirm. Startup with osu! and automatic updates are optional and off by default.
 
-**Privacy:** Synora reads game logs, replay and beatmap files locally. It does not inspect game memory. Beatmap artwork is loaded from `assets.ppy.sh`. Optional update checks contact GitHub.
+**Privacy:** Synora reads game logs, replay and beatmap files locally. It does not inspect game memory. Beatmap artwork is loaded from `assets.ppy.sh`. The Practice maps tab sends only a star range and the played map hash to the public mirror `catboy.best` (fallback `osu.direct`), and downloads a map only when you press its button. Optional update checks contact GitHub.
 
 ### Build
 

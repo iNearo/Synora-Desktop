@@ -43,7 +43,7 @@ pub fn start(coach: Shared, idx: Arc<Mutex<BeatmapIndex>>) -> u16 {
             let url = req.url().to_string();
             let (path, query) = url.split_once('?').unwrap_or((&url, ""));
             let json = |s: String| Response::from_data(s.into_bytes()).with_header(hdr("Content-Type", "application/json; charset=utf-8"));
-            if req.method()==&Method::Get && matches!(path,"/api/review"|"/api/progress"|"/api/training") {
+            if req.method()==&Method::Get && matches!(path,"/api/review"|"/api/progress"|"/api/training"|"/api/online") {
                 static BUSY:std::sync::atomic::AtomicUsize=std::sync::atomic::AtomicUsize::new(0);
                 use std::sync::atomic::Ordering::Relaxed;
                 if BUSY.fetch_add(1,Relaxed)>=3 {BUSY.fetch_sub(1,Relaxed);let _=req.respond(Response::empty(429));continue;}
@@ -122,6 +122,17 @@ pub fn start(coach: Shared, idx: Arc<Mutex<BeatmapIndex>>) -> u16 {
                         c.save_settings();
                     }
                     json("\"ok\"".into())
+                }
+                (Method::Get, "/api/downloads") => json(crate::online::jobs().to_string()),
+                (Method::Post, "/api/download") | (Method::Post, "/api/page") => {
+                    let mut body = String::new();
+                    let _ = req.as_reader().read_to_string(&mut body);
+                    let id = serde_json::from_str::<serde_json::Value>(&body).ok().and_then(|v| v["set_id"].as_i64()).unwrap_or(0);
+                    let ok = if path == "/api/page" { crate::online::open_page(id) } else {
+                        let c2 = coach.clone();
+                        crate::online::download(id, crate::coach::data_dir().join("downloads"), move || c2.lock().map(|c| c.playing).unwrap_or(true))
+                    };
+                    json(serde_json::json!({"ok":ok}).to_string())
                 }
                 (Method::Get, "/api/ping") => json("\"ok\"".into()),
                 _ => Response::from_data(b"not found".to_vec()).with_status_code(404),

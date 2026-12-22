@@ -225,6 +225,8 @@ pub struct Coach {
     started: f64,
     active_result: Option<String>,
     cur_map: Option<String>,
+    /// A map is being played right now (from the runtime log).
+    pub playing: bool,
 }
 
 pub type Shared = Arc<Mutex<Coach>>;
@@ -240,7 +242,7 @@ impl Coach {
             reports: read_json(&d.join("reports.json")).unwrap_or_default(),
             settings: read_json(&d.join("settings.json")).unwrap_or_default(),
             status: "بدء التشغيل...".into(), map: None, busy: false,
-            attempts: HashMap::new(), claimed, done: HashSet::new(), started: now(), active_result: None, cur_map: None,
+            attempts: HashMap::new(), claimed, done: HashSet::new(), started: now(), active_result: None, cur_map: None, playing: false,
         }
     }
     fn save(&self) {
@@ -381,7 +383,7 @@ pub fn run(coach: Shared, idx: Arc<Mutex<BeatmapIndex>>, ui: Sender<UiEvent>) {
         let running = osu_running();
         {
             let mut c = coach.lock().unwrap();
-            if !running { c.status = "بانتظار osu!lazer".into(); }
+            if !running { c.status = "بانتظار osu!lazer".into(); c.playing = false; }
             else if !c.busy { c.status = "يتابع لعبك".into(); }
         }
         std::thread::sleep(Duration::from_secs(1));
@@ -402,6 +404,8 @@ fn on_line(coach: &Shared, idx: &Arc<Mutex<BeatmapIndex>>, ui: &Sender<UiEvent>,
         c.active_result = None;
         let _ = ui.send(UiEvent::Hide);
     }
+    if line.contains("entered SoloPlayer#") { c.playing = true; }
+    else if line.contains("exit from SoloPlayer#") || line.contains("suspended SoloPlayer#") { c.playing = false; }
     if line.contains("entered SoloPlayer#") {
         if fresh {
             let k = c.cur_map.clone().unwrap_or_default();

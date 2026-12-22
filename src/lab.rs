@@ -27,6 +27,11 @@ pub fn query(route:&str,id:&str,coach:Shared,idx:Arc<Mutex<BeatmapIndex>>)->Valu
     }
     let (play,goal)={let c=coach.lock().unwrap();(c.api_play(id).cloned(),c.settings.goal.clone())};
     let Some(p)=play else {return json!({"error":"play"})};
+    if route=="/api/online" {
+        let skip=coach.lock().unwrap().plays.iter().map(|p|p.set_id).filter(|&s|s>0).collect();
+        let path=idx.lock().unwrap().get(&p.bmd5);
+        return crate::online::suggest(&p,path.as_deref(),&goal,skip);
+    }
     if route=="/api/training" {
         let paths=idx.lock().unwrap().paths();
         return crate::training::recommend(paths,&p,&goal);

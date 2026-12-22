@@ -7,6 +7,9 @@ Free use, development and free redistribution are welcome. Preserve credit and m
 ## Components
 
 - [MaxOhn / rosu-map](https://github.com/MaxOhn/rosu-map) — beatmap decoding and slider geometry (MIT).
+- [MaxOhn / rosu-pp](https://github.com/MaxOhn/rosu-pp) — local star rating for the played map, including mods (MIT).
+- [algesten / ureq](https://github.com/algesten/ureq) — HTTPS client for map search and downloads (MIT or Apache-2.0).
+- Map search and downloads: [catboy.best](https://catboy.best) by Nanoo, with [osu.direct](https://osu.direct) as a fallback mirror. Beatmaps stay the work of their mappers and artists; Synora only links to and downloads them on your request.
 - [Tauri contributors](https://github.com/tauri-apps) — Tao and Wry for desktop windows and webviews. Microsoft Edge WebView2 Runtime is a separate system component.
 - [Rust](https://www.rust-lang.org/) and the authors of the packages in Cargo.lock — see THIRD-PARTY-NOTICES.txt for dependency licenses and notices.
 - IBM Plex Sans Arabic © 2017 IBM Corp. (reserved name Plex); Rubik © 2015 The Rubik Project Authors. Distributed under SIL OFL 1.1. See ibmplexsansarabic-OFL.txt and rubik-OFL.txt in ui/fonts or the Windows archive.

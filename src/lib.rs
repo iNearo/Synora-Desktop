@@ -10,3 +10,4 @@ pub mod lab;
 pub mod review;
 pub mod skills;
 pub mod training;
+pub mod online;

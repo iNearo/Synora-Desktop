@@ -8,7 +8,7 @@ const style=document.createElement('style'); style.textContent=`
 #setup .row,.lab-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}#setup .row:first-child{margin-bottom:15px}
 #setup label{display:block;font-size:14px;margin:14px 0 6px}#setup input[type=checkbox]{accent-color:var(--pink);margin-inline-end:7px;width:16px;height:16px;vertical-align:middle}
 #setup input[type=text],#setup select,.lab-top select{background:var(--bg2);font:inherit;color:white;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;max-width:100%;min-width:0}#setup input[type=text]{width:100%;font-size:13px}#setup select{padding:6px 12px}#setup .finish{margin-top:17px}#setup #problem{color:#ffa0b6}#setup button,.lab-top button{border:1px solid var(--line2);padding:8px 14px;background:#26192c;font-size:14px;border-radius:10px}#setup button[type=submit],.lab-top button[aria-pressed=true]{border-color:#ed77ae;background:#ff76b7;color:#291021;font-weight:700}
-.lab-top{margin-bottom:16px}.lab-top select{max-width:40%;font-size:13px}.lab-top>div{display:flex;gap:6px}.lab-note{padding:15px 0}.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}.pick{border:1px solid var(--line);background:var(--card);border-radius:15px;overflow:hidden}.pick header{display:block;padding:40px 17px 15px;background:linear-gradient(transparent,#110d19ee),var(--art),linear-gradient(120deg,#823668,#311d58);background-position:center;background-size:cover;z-index:auto;overflow-wrap:anywhere}.pick p{font-size:14px;line-height:1.7;color:var(--fg2);padding:14px 16px}.pick small{color:#ffd6ed}.pick strong{display:block;font-size:20px;margin:5px 0}.lab-error{color:var(--pink2);padding:24px}`;document.head.append(style);
+.lab-top{margin-bottom:16px}.lab-top select{max-width:40%;font-size:13px}.lab-top>div{display:flex;gap:6px}.lab-note{padding:15px 0}.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}.pick{border:1px solid var(--line);background:var(--card);border-radius:15px;overflow:hidden}.pick header{display:block;padding:40px 17px 15px;background:linear-gradient(transparent,#110d19ee),var(--art),linear-gradient(120deg,#823668,#311d58);background-position:center;background-size:cover;z-index:auto;overflow-wrap:anywhere}.pick p{font-size:14px;line-height:1.7;color:var(--fg2);padding:14px 16px}.pick small{color:#ffd6ed}.pick strong{display:block;font-size:20px;margin:5px 0}.pick .acts{display:flex;gap:8px;padding:0 16px 16px;flex-wrap:wrap}.pick .acts button{border:1px solid var(--line2);padding:7px 13px;background:#26192c;font-size:13px;border-radius:9px}.pick .acts .dl{background:#ff76b7;color:#291021;border-color:#ed77ae;font-weight:700}.pick .acts .dl:disabled{opacity:.75;cursor:default}.pick .acts .dl.done{background:#3a2a40;color:#b9f5c8;border-color:#4b7a5a}.pick .bar{height:3px;background:linear-gradient(90deg,var(--pink) var(--p,0%),transparent 0)}.pick .stars{display:inline-block;padding:1px 8px;border-radius:99px;background:#ffffff1f;margin-inline-end:6px}.online-head{margin-top:30px}.lab-error{color:var(--pink2);padding:24px}`;document.head.append(style);
 let prefs={lang:'ar'}, lang='ar', meta={}, mode='review', chosen='', last='',run=0;
 const tr=(a,b)=>lang==='en'?b:a;
 const get=async url=>{const r=await fetch(url);if(!r.ok)throw Error(r.status);return r.json()};
@@ -50,6 +50,31 @@ function cards(out,items){if(!Array.isArray(items)||!items.length){out.textConte
  const goal={accuracy:tr('الدقة','accuracy'),fc:'FC',pp:'PP'}[prefs.goal];out.innerHTML=`<h2>${tr('مابات من مكتبتك','From your collection')}</h2><p class="lab-note">${tr('هدفك','Goal')}: ${goal} · ${prefs.device} · ${tr('هذه اقتراحات تدريب، وليست توقعًا لنقاط الأداء.','Practice suggestions, not PP estimates.')}</p><div class="picks"></div>`;
  for(const m of items){const box=document.createElement('article');box.className='pick';const id=Number(m.set_id);if(Number.isSafeInteger(id)&&id>0)box.style.setProperty('--art',`url(https://assets.ppy.sh/beatmaps/${id}/covers/card@2x.jpg)`);else box.style.setProperty('--art','none');box.innerHTML=`<header dir="ltr"><small>${esc(m.artist)}</small><strong>${esc(m.song)}</strong><bdi>${esc(m.diff)}</bdi> · OD ${esc(m.od)} · AR ${esc(m.ar)}</header><p>${esc(tr(m.reason_ar,m.reason_en))}</p>`;out.querySelector('.picks').append(box)}
 }
+const fmt=t=>`${Math.floor(t/60)}:${String(Math.round(t%60)).padStart(2,'0')}`;
+async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-Synora':'1'},body:JSON.stringify(body)});return r.json()}
+let poll=0;
+function paint(btn,j){
+ const box=btn.closest('.pick'),bar=box.querySelector('.bar');btn.classList.remove('done');
+ if(!j){btn.disabled=false;btn.textContent=tr('تحميل مباشر','Direct download');bar.style.removeProperty('--p');return false}
+ const map={downloading:tr(`جاري التحميل ${j.progress||0}%`,`Downloading ${j.progress||0}%`),waiting:tr('بيضيفه بعد ما تخلص اللعبة','Adds after your play'),imported:tr('أُرسل إلى \u2066osu!\u2069 ✓','Sent to osu! ✓'),failed:tr('فشل التحميل، جرّب ثاني','Failed, try again')};
+ btn.textContent=map[j.state];btn.disabled=j.state!=='failed';if(j.state==='imported')btn.classList.add('done');
+ bar.style.setProperty('--p',j.state==='downloading'?(j.progress||0)+'%':j.state==='failed'?'0%':'100%');
+ return j.state==='downloading'||j.state==='waiting'}
+async function track(seq){clearTimeout(poll);if(seq!==run)return;let live=false;
+ try{const j=await get('/api/downloads');lab.querySelectorAll('.dl').forEach(b=>{live=paint(b,j[b.dataset.set])||live})}catch{}
+ if(live)poll=setTimeout(()=>track(seq),800)}
+async function online(out,seq){
+ const sec=document.createElement('section');sec.className='online-head';sec.innerHTML=`<h2>${tr('مابات جديدة للتحميل','New maps to download')}</h2><p class="lab-note">${tr('جاري البحث…','Searching…')}</p>`;out.append(sec);
+ let data;try{data=await get('/api/online?id='+encodeURIComponent(chosen))}catch{data={error:'offline'}}
+ if(seq!==run)return;const note=sec.querySelector('.lab-note');
+ if(data.error||!data.maps?.length){note.textContent=data.error==='map'?tr('ما قدرنا نحسب صعوبة الماب.','Could not rate this map.'):data.error==='offline'?tr('تعذر الاتصال بموقع المابات. تأكد من الإنترنت.','Map mirror unavailable. Check your connection.'):tr('ما لقينا مابات جديدة بهالمستوى.','No new maps found at this level.');return}
+ const L=t=>'\u2066'+t+'\u2069';note.textContent=`${tr('صعوبة لعبتك','Your play')} ${L(data.stars+'★')} · ${tr('نطاق الاقتراح','Suggested range')} ${L(data.range[0]+'–'+data.range[1]+'★')} · ${tr(`مابات Ranked من ${L('catboy.best')}، وتنضاف لـ ${L('osu!')} بعد ما تخلص اللعبة الحالية.`,'Ranked maps via catboy.best, added to osu! after your current play.')}`;
+ const grid=document.createElement('div');grid.className='picks';sec.append(grid);
+ for(const m of data.maps){const id=Number(m.set_id);if(!Number.isSafeInteger(id)||id<=0)continue;const box=document.createElement('article');box.className='pick';box.style.setProperty('--art',`url(https://assets.ppy.sh/beatmaps/${id}/covers/card@2x.jpg)`);
+  box.innerHTML=`<header dir="ltr"><small>${esc(m.artist)} · ${esc(m.mapper)}</small><strong>${esc(m.song)}</strong><span class="stars">${esc(m.stars)}★</span><bdi>${esc(m.diff)}</bdi> · ${fmt(m.length)} · ${Math.round(m.bpm)} BPM · OD ${esc(m.od)} · AR ${esc(m.ar)}</header><div class="bar"></div><p>${esc(tr(m.reason_ar,m.reason_en))}</p><div class="acts"><button class="dl" data-set="${id}">${tr('تحميل مباشر','Direct download')}</button><button class="page">${tr('صفحة الماب','Beatmap page')}</button></div>`;
+  box.querySelector('.dl').onclick=async e=>{const b=e.currentTarget;b.disabled=true;const r=await post('/api/download',{set_id:id}).catch(()=>({}));if(!r.ok){paint(b,{state:'failed'});return}track(run)};
+  box.querySelector('.page').onclick=()=>post('/api/page',{set_id:id});grid.append(box)}
+ track(seq)}
 async function display(){
  const seq=++run;if(!S||lab.classList.contains('hide'))return;
  const h=S.history||[];if(!h.some(x=>x.id===chosen))chosen=h[0]?.id||'';
@@ -60,7 +85,7 @@ async function display(){
  out.textContent=tr('جاري التحليل…','Analysing…');
  try{if(mode==='progress'){const data=await get('/api/progress');if(seq===run)window.progressView(out,data,lang);return}
  if(!chosen){out.textContent=tr('خلّص ماب أول عشان نحلل لعبك.','Finish a play to begin.');return}
- if(mode==='training'){const data=await get('/api/training?id='+encodeURIComponent(chosen));if(seq===run)cards(out,data);return}
+ if(mode==='training'){const data=await get('/api/training?id='+encodeURIComponent(chosen));if(seq!==run)return;cards(out,data);await online(out,seq);return}
  const p=await getPlay(chosen);if(seq===run)await window.reviewView(out,p,lang);
  }catch(e){if(seq===run){out.className='lab-error';out.textContent=tr('تعذر التحليل، تأكد من توفر الماب والريبلاي.','Analysis unavailable. Check the map and replay.');console.error(e)}}
 }
