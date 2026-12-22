@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Synora</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="icon" href="/logo.svg">
+<script src="/english.js" defer></script><script src="/review.js" defer></script><script src="/progress.js" defer></script><script src="/lab.js" defer></script>
+<style>
+:root{
+  --bg:#1c1220; --bg2:#140c18; --card:#170f1c; --line:#3a2440; --line2:#4d2f55;
+  --pink:#ff66aa; --pink2:#ff8fc2; --pinkd:#c2307a; --glow:rgba(255,102,170,.16);
+  --fg:#fff; --fg2:#eadfee; --mut:#b39cbd; --mut2:#8a7493;
+  --c300:#66ccff; --c100:#88e05a; --c50:#ffcc22; --miss:#ff4d6a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column}
+body{background:radial-gradient(1200px 500px at 85% -10%,rgba(255,102,170,.10),transparent 60%),var(--bg);color:var(--fg);
+  font-family:'Rubik','IBM Plex Sans Arabic','Segoe UI',sans-serif;font-size:15px;-webkit-font-smoothing:antialiased}
+bdi{direction:ltr;unicode-bidi:isolate}
+.ltr{direction:ltr;unicode-bidi:isolate}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+header{flex:none;display:flex;align-items:center;gap:14px;padding:16px 26px;border-bottom:1px solid var(--line);position:relative;
+  background:rgba(28,18,32,.85);backdrop-filter:blur(18px) saturate(180%);z-index:5}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;white-space:nowrap}
+.logo img{width:34px;height:34px;filter:drop-shadow(0 4px 12px rgba(255,102,170,.35))}
+.logo i{color:var(--pink);font-style:normal}
+.live{font-size:11px;text-transform:uppercase;letter-spacing:.25px;font-weight:600;color:var(--mut);display:flex;align-items:center;gap:6px;
+  background:var(--bg2);border:1px solid var(--line);padding:4px 10px;border-radius:99px;max-width:340px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--mut2);flex:none}
+.live.on{color:var(--pink2)} .live.on i{background:var(--pink);box-shadow:0 0 0 4px var(--glow);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px transparent}}
+.mapnow{font-size:12px;color:var(--mut2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}
+nav{margin-inline-start:auto;display:flex;gap:6px}
+nav button{font-size:13px;font-weight:500;padding:8px 14px;border-radius:9px;color:var(--fg2);border:1px solid transparent}
+nav button:hover{background:rgba(255,255,255,.05)}
+nav button.on{background:linear-gradient(var(--pink),var(--pinkd));color:#fff;border-color:#e0559a;box-shadow:rgba(0,0,0,.18) 0 1px 3px inset,0 6px 18px rgba(255,102,170,.25)}
+
+#scroll{flex:1;min-height:0;overflow:auto;scrollbar-gutter:stable}
+#scroll.fit{overflow:hidden}
+#scroll.fit main{max-width:none}
+main{padding:22px 26px 28px;max-width:1240px;margin:0 auto;transform-origin:top center}
+
+/* scrollbar in the app theme */
+*{scrollbar-width:thin;scrollbar-color:var(--pinkd) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--pink),var(--pinkd));border-radius:99px;border:3px solid var(--bg);min-height:40px}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(var(--pink2),var(--pink));border-width:2px}
+::-webkit-scrollbar-corner{background:transparent}
+
+/* motion */
+@keyframes up{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes ring{from{stroke-dasharray:0 999}}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes zoomin{from{transform:scale(1.14);filter:blur(6px) brightness(.6)}}
+@keyframes rankin{0%{opacity:0;transform:translateY(-50%) scale(2.2) rotate(-12deg)}60%{opacity:1;transform:translateY(-50%) scale(.92)}100%{transform:translateY(-50%) scale(1)}}
+@keyframes glow{50%{box-shadow:0 0 0 1px rgba(255,102,170,.6),0 0 28px rgba(255,102,170,.35)}}
+.anim > *{animation:up .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 60ms)}
+.anim .mcard .bg{animation:zoomin 1.1s cubic-bezier(.2,.8,.2,1) both}
+.anim .mcard .rk{animation:rankin .7s .35s cubic-bezier(.3,1.4,.5,1) both}
+.anim .ring circle.v{animation:ring 1.2s .2s cubic-bezier(.3,.9,.3,1) both}
+.anim .bars > div{transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:calc(.35s + var(--j,0) * 90ms)}
+.anim .tip{animation:up .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.4s + var(--j,0) * 80ms)}
+.page-in{animation:fade .3s ease both}
+.banner{animation:glow 2.4s ease-in-out infinite}
+.box,.stat,.mcard{transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s}
+.box:hover,.stat:hover{transform:translateY(-2px);border-color:var(--line2);box-shadow:0 10px 26px rgba(0,0,0,.28)}
+.mcard:hover{box-shadow:0 14px 34px rgba(255,102,170,.16)}
+nav button{transition:background .2s,color .2s,box-shadow .25s,transform .15s}
+nav button:active{transform:scale(.96)}
+tr.click{transition:background .15s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.still *{animation:none!important;transition:none!important}
+.hide{display:none!important}
+.grid{display:grid;grid-template-columns:270px 1fr 1fr;gap:14px;grid-template-areas:'banner banner banner' 'card card card' 'ring stats stats' 'ring chart chart' 'tips tips bars'}
+.a-card{grid-area:card}.a-banner{grid-area:banner}
+.a-ring{grid-area:ring}.a-stats{grid-area:stats}.a-chart{grid-area:chart}.a-tips{grid-area:tips}.a-bars{grid-area:bars}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.box h3{font-size:12px;text-transform:uppercase;letter-spacing:.25px;color:var(--mut);font-weight:600;margin-bottom:12px;display:flex;gap:8px;align-items:center}
+.box h3 .sp{margin-inline-start:auto;color:var(--mut2);text-transform:none;font-weight:500}
+.wide{grid-column:span 2}
+
+.ring{text-align:center;display:flex;flex-direction:column}
+.ring svg{width:190px;height:190px;margin:4px auto 8px;display:block}
+.title{font-size:15px;font-weight:600;line-height:1.45;direction:ltr;unicode-bidi:isolate}
+.sub{font-size:12px;color:var(--mut2);margin-top:4px}
+.badges{display:flex;justify-content:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+.badge{font-size:12px;font-weight:700;padding:3px 11px;border-radius:18px;background:var(--bg2);border:1px solid var(--line2);color:var(--fg2)}
+.badge.rank{background:var(--pink);border-color:var(--pink);color:#fff}
+.badge.up{background:rgba(136,224,90,.14);border-color:rgba(136,224,90,.4);color:var(--c100)}
+.badge.new{background:var(--glow);border-color:rgba(255,102,170,.45);color:var(--pink2)}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:auto;padding-top:14px}
+.counts div{background:var(--bg2);border-radius:9px;padding:8px 2px;font-size:11px;color:var(--mut);border-top:2px solid var(--c)}
+.counts b{display:block;font-size:17px;color:var(--fg);margin-top:2px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat span{font-size:12px;color:var(--mut)}
+.stat b{display:block;font-size:21px;font-weight:600;margin-top:4px}
+.stat small{display:block;font-size:11px;color:var(--mut2);margin-top:2px}
+.stat.warn b{color:var(--miss)}
+
+canvas{display:block;width:100%}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--mut2);margin-top:8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-inline-end:5px;vertical-align:-1px}
+
+.tip{border-inline-start:3px solid var(--pink);background:var(--bg2);border-radius:9px;padding:10px 12px;font-size:14px;line-height:1.75;margin-bottom:8px;color:var(--fg2)}
+.tip:nth-child(3n+2){border-color:var(--c300)} .tip:nth-child(3n+3){border-color:var(--c50)}
+
+.bars{display:flex;gap:10px;align-items:flex-end;height:118px;margin-top:22px}
+.bars div{flex:1;background:linear-gradient(var(--pink),var(--pinkd));border-radius:7px 7px 2px 2px;position:relative;min-height:4px;opacity:.9}
+.bars div.max{opacity:1;box-shadow:0 0 16px rgba(255,102,170,.45)}
+.bars span{position:absolute;top:-21px;inset-inline:0;text-align:center;font-size:12px;font-weight:600}
+.bl{display:flex;gap:10px;margin-top:8px}.bl div{flex:1;text-align:center;font-size:11px;color:var(--mut);line-height:1.5}
+
+.empty{grid-column:1/-1;text-align:center;padding:70px 20px;color:var(--mut)}
+.empty img{width:76px;height:76px;opacity:.9;margin-bottom:14px}
+.empty b{display:block;color:var(--fg);font-size:18px;margin-bottom:6px}
+
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.25px;color:var(--mut);font-weight:600;text-align:right;padding:9px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid rgba(58,36,64,.6);font-size:14px;color:var(--fg2)}
+tr.click{cursor:pointer} tr.click:hover td{background:rgba(255,102,170,.06)}
+td.map{direction:ltr;unicode-bidi:isolate;text-align:right;color:var(--fg);max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.n{direction:ltr;unicode-bidi:isolate;text-align:right;font-variant-numeric:tabular-nums}
+.delta{font-size:12px;color:var(--c100)}
+.trend{display:flex;gap:10px;margin-bottom:14px}
+.trend .stat{flex:1}
+
+.set label{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.switch{width:40px;height:22px;border-radius:99px;background:var(--line2);position:relative;flex:none;transition:.2s}
+.switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+input:checked+.switch{background:var(--pink)} input:checked+.switch::after{inset-inline-start:21px}
+.set input{display:none}
+.note{font-size:13px;color:var(--mut);line-height:1.8;margin-top:12px}
+
+.tipsgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tipsgrid .tip{margin:0}
+
+/* beatmap card, osu!-style: cover art behind, text on the dark side */
+.mcard{position:relative;height:138px;border-radius:14px;overflow:hidden;border:1px solid var(--line2);
+  background:linear-gradient(120deg,#3a1d44,#1c1220);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.mcard .bg{position:absolute;inset:0;background-size:cover;background-position:center;transform:scale(1.02);transition:transform .6s}
+.mcard:hover .bg{transform:scale(1.06)}
+.mcard::after{content:"";position:absolute;inset:0;background:linear-gradient(to left,rgba(20,12,24,.96) 0%,rgba(20,12,24,.82) 38%,rgba(20,12,24,.25) 75%,rgba(20,12,24,.05) 100%)}
+.mcard .bar{position:absolute;inset-block:0;inset-inline-start:0;width:6px;background:linear-gradient(var(--pink),var(--pinkd));z-index:2}
+.mcard .in{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;gap:4px;padding-block:0;padding-inline-start:26px;padding-inline-end:300px}
+.mcard .t{font-size:26px;font-weight:700;line-height:1.15;direction:ltr;unicode-bidi:isolate;text-align:right;text-shadow:0 2px 10px rgba(0,0,0,.6);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcard .a{font-size:14px;color:var(--fg2);direction:ltr;unicode-bidi:isolate;text-align:right;text-transform:uppercase;letter-spacing:.4px;font-weight:500}
+.mcard .row{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:rgba(20,12,24,.75);border:1px solid var(--line2);color:var(--fg2);direction:ltr;unicode-bidi:isolate}
+.pill.d{background:var(--pink);border-color:var(--pink);color:#fff}
+.pill.r{background:rgba(255,255,255,.92);color:#1c1220;border-color:transparent;font-weight:700}
+.mcard .sc{position:absolute;z-index:2;left:120px;top:50%;transform:translateY(-50%);text-align:center;direction:ltr}
+.mcard .sc b{display:block;font-size:26px;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
+.mcard .sc span{font-size:11px;color:var(--fg2);text-transform:uppercase;letter-spacing:.5px}
+.mcard .rk{position:absolute;z-index:2;inset-inline-end:22px;top:50%;transform:translateY(-50%);font-size:54px;font-weight:700;
+  color:#fff;text-shadow:0 0 24px rgba(255,102,170,.9),0 4px 14px rgba(0,0,0,.6);font-style:italic}
+.thumb{display:inline-block;width:76px;height:28px;border-radius:6px;vertical-align:middle;margin-inline-start:10px;
+  background:linear-gradient(120deg,#3a1d44,#1c1220);background-size:cover;background-position:center;border:1px solid var(--line2)}
+td.mapc{direction:ltr;unicode-bidi:isolate;text-align:right;color:var(--fg);max-width:470px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.mapc small{color:var(--mut2);margin-inline-start:6px}
+
+/* report */
+.banner{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:linear-gradient(90deg,rgba(255,102,170,.18),rgba(255,102,170,.05));
+  border:1px solid rgba(255,102,170,.45);font-size:14px}
+.banner b{color:var(--pink2)} .banner button{margin-inline-start:auto;background:var(--pink);color:#fff;padding:6px 14px;border-radius:8px;font-weight:600;font-size:13px}
+.navdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pink);margin-inline-start:6px;vertical-align:2px;box-shadow:0 0 8px var(--pink)}
+.rep{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.main-f{border:1px solid rgba(255,102,170,.5);background:linear-gradient(160deg,rgba(255,102,170,.12),var(--card) 60%)}
+.main-f .k{font-size:12px;color:var(--pink2);font-weight:600;letter-spacing:.25px}
+.main-f h2{font-size:24px;margin:6px 0 12px}
+.ev{font-size:15px;line-height:1.85;color:var(--fg2)}
+.drill{margin-top:14px;border-inline-start:3px solid var(--c300);background:var(--bg2);border-radius:9px;padding:12px 14px;font-size:14px;line-height:1.8}
+.drill b{color:var(--c300);display:block;font-size:12px;margin-bottom:4px}
+.other{padding:12px 0;border-top:1px solid var(--line)} .other:first-of-type{border-top:0}
+.other b{font-size:15px} .other p{font-size:13px;color:var(--mut);line-height:1.75;margin-top:4px}
+.tr{display:grid;grid-template-columns:1fr auto auto auto;gap:6px 14px;align-items:center;font-size:14px}
+.tr .h{font-size:11px;color:var(--mut);text-transform:uppercase}
+.tr .up{color:var(--c100)} .tr .dn{color:var(--miss)}
+.prog{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden;margin-top:12px}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--pinkd),var(--pink))}
+.next{font-size:12px;color:var(--mut2);margin-top:10px}
+nav{white-space:nowrap;flex:none} .mapnow,.live{min-width:0}.logo{flex:none}
+@media(max-width:1100px){.mapnow{display:none}header{gap:8px;padding-inline:12px}nav button{padding-inline:9px}}
+.replay-link{color:var(--pink2);background:var(--glow);font-size:13px;padding:4px 11px;border-radius:7px;font-weight:600}.replay-link:hover{color:white;background:var(--pinkd)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" id="logo"></div>
+  <span class="live" id="live"><i></i><span id="st">...</span></span>
+  <span class="mapnow" id="mapnow"></span>
+  <nav><button data-p="live" class="on">آخر لعبة</button><button data-p="lab">التدريب</button><button data-p="rep">التقرير<span id="repdot"></span></button><button data-p="best">أفضل سكوراتي</button><button data-p="hist">السجل</button><button data-p="set">الإعدادات</button></nav>
+</header>
+<div id="scroll"><main>
+  <section id="p-live" class="grid"></section>
+  <section id="p-lab" class="hide"></section>
+  <section id="p-rep" class="hide"></section>
+  <section id="p-best" class="hide"><div class="box"><h3>أفضل سكور لكل ماب <span class="sp">يتحدث تلقائياً إذا سويت سكور أعلى</span></h3><table id="bt"></table></div></section>
+  <section id="p-hist" class="hide"><div class="trend" id="trend"></div><div class="box"><h3>كل لعباتك <span class="sp">اضغط على أي لعبة لتحليلها</span></h3><table id="ht"></table></div></section>
+  <section id="p-set" class="hide"><div class="box set"><h3>الإعدادات</h3>
+    <label><input type="checkbox" id="ov"><span class="switch"></span>نافذة صغيرة فوق اللعبة في شاشة النتيجة</label>
+    <p class="note">مع Fullscreen الحصري، ويندوز أحياناً يخفي النافذة. مع Borderless تطلع دايم.</p>
+    <p class="note" id="ix"></p><button id="preferences" class="replay-link">اللغة وإعدادات التدريب</button>
+    <p class="note">البرنامج يقرأ بس ملفات الريبلاي وسجل اللعبة بعد ما تخلص. ما يلمس اللعبة ولا ذاكرتها ولا يتدخل أثناء اللعب.</p>
+  </div></section>
+</main></div>
+<script>
+const LOGO = '<img src="/logo.svg" alt="">';
+document.getElementById('logo').innerHTML = LOGO + '<span dir="ltr">Syn<i>ora</i></span>';
+
+const $ = q => document.querySelector(q);
+const sg = v => (v > 0 ? '+' : '') + v;
+// isolate every Latin/number group ("UR 188", "-5.7ms", "FC") so it never reorders inside Arabic text
+const B = t => String(t).replace(/[+\-]?[A-Za-z0-9][A-Za-z0-9.%]*(?:\s+[+\-]?[A-Za-z0-9][A-Za-z0-9.%]*)*/g, '<bdi dir="ltr">$&</bdi>');
+const mods = m => m && m.length ? m.join('') : 'NM';
+const when = w => new Date(w * 1000).toLocaleString('ar', { dateStyle: 'medium', timeStyle: 'short' });
+function rank(p) {
+  const a = p.acc;
+  if (a >= 100) return 'SS';
+  if (a >= 95 && !p.miss) return 'S';
+  if (a >= 90) return 'A';
+  if (a >= 80) return 'B';
+  if (a >= 70) return 'C';
+  return 'D';
+}
+let S = null, view = null, shown = null, offline = false, seenRep = (() => { try { return localStorage.seenRep || '' } catch (e) { return '' } })();
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function parts(p) {                       // artist / song / diff, falling back to "Artist - Song [Diff]"
+  if (p.song) return { artist: p.artist, song: p.song, diff: p.diff };
+  const m = /^(.*?) - (.*) \[(.*)\]$/.exec(p.title || '');
+  return m ? { artist: m[1], song: m[2], diff: m[3] } : { artist: '', song: p.title || '', diff: '' };
+}
+const cover = (p, kind) => p.set_id > 0 ? `url(https://assets.ppy.sh/beatmaps/${p.set_id}/covers/${kind}.jpg),` : '';
+const fmtScore = v => (v ?? 0).toLocaleString('en-US');
+const gradeOf = p => p.grade || rank(p);
+function mapCard(p, rk) {
+  const x = parts(p);
+  return `<div class="mcard a-card"><div class="bg" style="background-image:${cover(p, 'card@2x')}linear-gradient(120deg,#3a1d44,#1c1220)"></div><div class="bar"></div>
+    <div class="in"><div class="t">${esc(x.song)}</div><div class="a">${esc(x.artist)}</div>
+    <div class="row"><span class="pill d">${esc(x.diff)}</span>${p.mapper ? `<span class="pill">mapped by ${esc(p.mapper)}</span>` : ''}
+    <span class="pill">${mods(p.mods)}</span><span class="pill">OD ${p.od} · CS ${p.cs}</span>
+    ${p.client ? `<span class="pill r">osu!${p.client}</span>` : ''}</div></div>
+    ${p.score_display != null ? `<div class="sc"><b data-n="${p.score_display}" data-s="1">${fmtScore(p.score_display)}</b><span>${esc(p.score_mode || '')}</span></div>` : ''}
+    ${rk ? `<div class="rk">${rk}</div>` : ''}</div>`;
+}
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { if(b.dataset.p==='live') view=null;go(b.dataset.p) });
+function go(p) {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.p == p));
+  ['live', 'lab', 'rep', 'best', 'hist', 'set'].forEach(k => { const e = $('#p-' + k); e.classList.toggle('hide', k != p); if (k == p) { e.classList.remove('page-in'); void e.offsetWidth; e.classList.add('page-in') } });
+  $('#scroll').scrollTop = 0;
+  window.dispatchEvent(new CustomEvent('pagechange',{detail:p}));
+  if (p == 'live') { animNext = !document.documentElement.classList.contains('still'); render(true) } else fit()
+  if (p == 'rep' && S && S.report) { seenRep = S.report.id; try { localStorage.seenRep = seenRep } catch (e) {} ; reportView() }
+}
+$('#ov').onchange = e => { if (!offline) fetch('/api/settings', { method: 'POST', headers:{'X-Synora':'1'}, body: JSON.stringify({ overlay: e.target.checked }) }) };
+
+function scatter(cv, p, prog = 1) {
+  const W = cv.clientWidth, H = cv.clientHeight, r = devicePixelRatio * (zoomNow || 1); if (!W) return;
+  cv.width = W * r; cv.height = H * r; const g = cv.getContext('2d'); g.scale(r, r);
+  const L = p.length || 1, pts = p.series.filter(s => s[1] != null), M = Math.max(40, ...pts.map(s => Math.abs(s[1])));
+  const X = t => W - (t / L) * W, Y = e => H / 2 - (e / M) * (H / 2 - 8);
+  g.fillStyle = 'rgba(255,102,170,.08)'; g.fillRect(0, Y(p.ur / 20), W, Y(-p.ur / 20) - Y(p.ur / 20));
+  g.strokeStyle = '#3a2440'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
+  g.fillStyle = 'rgba(255,77,106,.85)'; for (const t of p.miss_times) if (t <= (p.length || 1) * prog) g.fillRect(X(t) - 1, 0, 2, H);
+  const lim = (p.length || 1) * prog;
+  for (const [t, e] of pts) { if (t > lim) continue; g.fillStyle = Math.abs(e) > p.ur / 6 ? '#ffcc22' : '#ff8fc2'; g.fillRect(X(t) - 1.4, Y(e) - 1.4, 2.8, 2.8) }
+  g.direction = 'ltr'; g.textAlign = 'left'; g.fillStyle = '#8a7493'; g.font = '11px Rubik'; g.fillText('late', 6, 12); g.fillText('early', 6, H - 4);
+}
+
+function liveHtml(p) {
+  if (!p) return `<div class="empty">${LOGO}<b>جاهز، العب ماب وخلّصها</b>التحليل يطلع هنا تلقائياً بعد شاشة النتيجة.<br>السكورات القديمة ما تنقرأ، بس اللي تلعبه والبرنامج شغال.</div>`;
+  const R = 78, C2 = 2 * Math.PI * R, frac = Math.max(0, Math.min(1, p.acc / 100));
+  const q = p.quarters, qmax = Math.max(...q.map(x => x.ur || 0), 1), qhi = q.findIndex(x => x.ur == qmax);
+  const b = p.improved ? '<span class="badge up">سكور أعلى ↑</span>' : p.first ? '<span class="badge new">أول مرة</span>' : '';
+  const nr = S && S.report && S.report.id !== seenRep && !view;
+  return `
+  ${nr ? `<div class="banner a-banner"><span>طلع تقرير جديد بعد <bdi>${S.report.plays}</bdi> لعبات: <b>${esc(S.report.main ? S.report.main.title : 'ما فيه مشكلة واضحة')}</b></span><button onclick="go('rep')">اعرض التقرير</button></div>` : ''}
+  ${mapCard(p, gradeOf(p))}
+  <div class="box ring a-ring"><h3>الدقة</h3>
+    <svg viewBox="0 0 190 190"><circle cx="95" cy="95" r="${R}" fill="none" stroke="#2c1b33" stroke-width="14"/>
+    <circle class="v" cx="95" cy="95" r="${R}" fill="none" stroke="url(#rg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C2 * frac} ${C2}" transform="rotate(-90 95 95)"/>
+    <defs><linearGradient id="rg"><stop offset="0" stop-color="#ff8fc2"/><stop offset="1" stop-color="#ff3d94"/></linearGradient></defs>
+    <text x="95" y="100" text-anchor="middle" fill="#fff" font-size="30" font-weight="700" font-family="Rubik"><tspan data-n="${p.acc}" data-d="2">${p.acc.toFixed(2)}</tspan>%</text>
+    <text x="95" y="124" text-anchor="middle" fill="#b39cbd" font-size="12" font-family="Rubik">${p.combo}x combo</text></svg>
+    <div class="sub">${when(p.when)}</div>
+    <div class="badges"><span class="badge rank">${gradeOf(p)}</span>${b}</div>
+    <div class="counts"><div style="--c:var(--c300)">300<b data-n="${p.n300}">${p.n300}</b></div><div style="--c:var(--c100)">100<b data-n="${p.n100}">${p.n100}</b></div><div style="--c:var(--c50)">50<b data-n="${p.n50}">${p.n50}</b></div><div style="--c:var(--miss)">Miss<b data-n="${p.miss}">${p.miss}</b></div></div>
+  </div>
+  <div class="stats a-stats">
+    <div class="stat"><span>Unstable Rate</span><b><bdi data-n="${p.ur}" data-d="1">${p.ur}</bdi></b><small>كل ما قل كان أثبت</small></div>
+    <div class="stat"><span>متوسط الخطأ</span><b><bdi>${sg(p.mean)}ms</bdi></b><small>${p.mean < -3 ? 'تضرب بدري' : p.mean > 3 ? 'تضرب متأخر' : 'في الوسط'}</small></div>
+    <div class="stat ${p.miss_aim ? 'warn' : ''}"><span>ميس تصويب محتمل</span><b><bdi data-n="${p.miss_aim}">${p.miss_aim}</bdi></b><small>المؤشر برا الدائرة · توقيت <bdi>${p.miss_timing ?? 0}</bdi> · غير محسوم <bdi>${p.miss_nopress}</bdi></small></div>
+    <div class="stat"><span>${p.shoot < 0 ? 'توقف قبل المركز' : 'تتعدى المركز'}</span><b><bdi>${Math.abs(p.shoot)}%</bdi></b><small>من نصف قطر الدائرة</small></div>
+  </div>
+  <div class="box a-chart"><h3>توقيت ضرباتك <button class="replay-link" onclick="window.openReview()">${S.settings.lang==='en'?'Review misses':'إعادة الميسات'} ↗</button><span class="sp"><bdi>${p.length}s</bdi></span></h3><canvas id="cv" style="height:178px"></canvas>
+    <div class="legend"><span><i style="background:#ff8fc2"></i>ضربة</span><span><i style="background:#ffcc22"></i>بعيدة عن الوسط</span><span><i style="background:#ff4d6a"></i>ميس</span></div></div>
+  <div class="box a-tips"><h3>النصايح</h3><div class="tipsgrid">${p.tips.map((t, j) => `<div class="tip" style="--j:${j}">${B(t)}</div>`).join('')}</div></div>
+  <div class="box a-bars"><h3>UR لكل ربع من الماب</h3><div class="bars">${q.map((x, i) => `<div class="${i == qhi ? 'max' : ''}" style="--j:${i};height:${(x.ur || 0) / qmax * 100}%"><span>${x.ur ?? '-'}</span></div>`).join('')}</div>
+    <div class="bl">${q.map((x, i) => `<div>الربع ${i + 1}<br><bdi>${x.mean == null ? '' : sg(x.mean) + 'ms'}</bdi></div>`).join('')}</div></div>`;
+}
+
+async function getPlay(id) { return offline ? S.last : (await fetch('/api/play?id=' + encodeURIComponent(id))).json() }
+let zoomNow = 1, animNext = !/[?&]still/.test(location.search);
+if (!animNext) document.documentElement.classList.add('still');
+// scale the live page so everything fits the window without scrolling
+function fit() {
+  const sc = $('#scroll'), m = $('main'), live = !$('#p-live').classList.contains('hide');
+  sc.classList.toggle('fit', live);
+  if (!live) { m.style.zoom = 1; zoomNow = 1; return }
+  const availH = sc.clientHeight, availW = sc.clientWidth;
+  // getBoundingClientRect is the on-screen (zoomed) size, so scale by the ratio and re-measure
+  let z = 1; m.style.zoom = 1;
+  for (let k = 0; k < 6; k++) {
+    const h = m.getBoundingClientRect().height;
+    const nz = Math.max(.5, Math.min(1.35, z * availH / h, availW / 980));
+    if (Math.abs(nz - z) < .003) break;
+    z = nz; m.style.zoom = z;
+  }
+  if (m.getBoundingClientRect().height > availH + 1) { z *= availH / m.getBoundingClientRect().height; m.style.zoom = z }
+  zoomNow = z;
+}
+function countUp(root) {
+  root.querySelectorAll('[data-n]').forEach(el => {
+    const to = +el.dataset.n, d = +(el.dataset.d || 0), sep = el.dataset.s, t0 = performance.now(), T = 900;
+    const f = now => { const k = Math.min(1, (now - t0) / T), e = 1 - Math.pow(1 - k, 3), v = to * e;
+      el.textContent = sep ? Math.round(v).toLocaleString('en-US') : v.toFixed(d); if (k < 1) requestAnimationFrame(f) };
+    requestAnimationFrame(f);
+  });
+}
+async function render(force) {
+  if (!S) return;
+  const id = view || (S.last && S.last.id);
+  if (!force && id === shown) return;
+  const anim = !document.documentElement.classList.contains('still') && (animNext || id !== shown);
+  animNext = false; shown = id;
+  const p = view ? await getPlay(view) : S.last;
+  const el = $('#p-live');
+  el.innerHTML = liveHtml(p);
+  [...el.children].forEach((c, i) => c.style.setProperty('--i', i));
+  el.classList.remove('anim'); void el.offsetWidth; el.classList.toggle('anim', anim && !!p);
+  fit();
+  if (!p) return;
+  const cv = $('#cv');
+  if (anim && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const t0 = performance.now() + 350, T = 1100;
+    const f = now => { const k = Math.max(0, Math.min(1, (now - t0) / T)); scatter(cv, p, 1 - Math.pow(1 - k, 2)); if (k < 1) requestAnimationFrame(f) };
+    requestAnimationFrame(f); countUp(el);
+  } else scatter(cv, p);
+}
+function tables() {
+  $('#bt').innerHTML = S.best.length
+    ? '<tr><th>الماب</th><th>الرتبة</th><th>السكور</th><th>المودات</th><th>الدقة</th><th>UR</th><th>Miss</th><th>قبل</th><th>اللعبات</th></tr>' + S.best.map(b =>
+      `<tr><td class="mapc"><span class="thumb" style="background-image:${cover(b, 'card')}linear-gradient(120deg,#3a1d44,#1c1220)"></span>${esc(parts(b).song)}<small>[${esc(parts(b).diff)}]</small></td><td class="n"><span class="badge rank">${gradeOf(b)}</span></td><td class="n">${b.score_display != null ? fmtScore(b.score_display) : '-'}</td><td class="n">${mods(b.mods)}</td><td class="n">${b.acc.toFixed(2)}%</td><td class="n">${b.ur}</td><td class="n">${b.miss}</td>
+       <td class="n">${b.prev_best ? b.prev_best.acc.toFixed(2) + '% <span class="delta">' + sg((b.acc - b.prev_best.acc).toFixed(2)) + '</span>' : '-'}</td><td class="n">${b.plays || 1}</td></tr>`).join('')
+    : '<tr><td class="empty">لا يوجد بعد</td></tr>';
+  $('#ht').innerHTML = S.history.length
+    ? '<tr><th>الوقت</th><th>الماب</th><th>الرتبة</th><th>الدقة</th><th>UR</th><th>الخطأ</th><th>Miss</th></tr>' + S.history.map(h =>
+      `<tr class="click" data-id="${h.id}"><td>${when(h.when)}</td><td class="mapc"><span class="thumb" style="background-image:${cover(h, 'card')}linear-gradient(120deg,#3a1d44,#1c1220)"></span>${esc(parts(h).song)}<small>[${esc(parts(h).diff)}]</small>${h.improved ? ' ↑' : ''}</td><td class="n"><span class="badge rank">${gradeOf(h)}</span></td><td class="n">${h.acc.toFixed(2)}%</td><td class="n">${h.ur}</td><td class="n">${sg(h.mean)}</td><td class="n">${h.miss}</td></tr>`).join('')
+    : '<tr><td class="empty">لا يوجد بعد</td></tr>';
+  document.querySelectorAll('#ht tr.click').forEach(r => r.onclick = () => { view = r.dataset.id; go('live') });
+  const a = S.history.map(h => h.acc), u = S.history.map(h => h.ur), avg = x => x.length ? x.reduce((s, v) => s + v, 0) / x.length : 0;
+  $('#trend').innerHTML = `<div class="stat"><span>عدد اللعبات</span><b><bdi>${S.history.length}</bdi></b></div>
+    <div class="stat"><span>متوسط الدقة</span><b><bdi>${avg(a).toFixed(2)}%</bdi></b><small>آخر 5: <bdi>${avg(a.slice(0, 5)).toFixed(2)}%</bdi></small></div>
+    <div class="stat"><span>متوسط UR</span><b><bdi>${avg(u).toFixed(0)}</bdi></b><small>آخر 5: <bdi>${avg(u.slice(0, 5)).toFixed(0)}</bdi></small></div>
+    <div class="stat"><span>مابات مختلفة</span><b><bdi>${S.best.length}</bdi></b></div>`;
+}
+function reportView() {
+  const r = S.report, next = S.next_report_in ?? 5, done = (S.plays ?? 0) % 5;
+  if (!r) {
+    $('#p-rep').innerHTML = `<div class="box empty">${LOGO}<b>التقرير الأول بعد <bdi>${next}</bdi> لعبات</b>كل 5 لعبات أرجع لكل لعباتك وأحدد مشكلتك المتكررة.
+      <div class="prog" style="max-width:360px;margin:14px auto 0"><i style="width:${done / 5 * 100}%"></i></div></div>`; return;
+  }
+  const f = r.main;
+  const tr = (r.trends || []).map(t => { const d = t.recent - t.before, good = t.better_when_lower ? d < 0 : d > 0, same = Math.abs(d) < 0.05;
+    return `<span>${esc(t.name)}</span><span class="n"><bdi>${t.before}${t.unit}</bdi></span><span class="n"><bdi>${t.recent}${t.unit}</bdi></span>
+      <span class="${same ? '' : good ? 'up' : 'dn'}">${same ? '=' : good ? '▲ أحسن' : '▼ أسوأ'}</span>` }).join('');
+  $('#p-rep').innerHTML = `<div class="rep">
+    <div class="box main-f"><div class="k">مشكلتك الأساسية · بعد <bdi>${r.plays}</bdi> لعبات</div>
+      ${f ? `<h2>${B(esc(f.title))}</h2><div class="ev">${B(esc(f.evidence))}</div><div class="drill"><b>وش تسوي</b>${B(esc(f.drill))}</div>`
+          : `<h2>ما فيه مشكلة متكررة واضحة</h2><div class="ev">${B(esc(r.summary))}</div>`}
+      <div class="next">التقرير الجاي بعد <bdi>${next}</bdi> لعبات</div><div class="prog"><i style="width:${done / 5 * 100}%"></i></div></div>
+    <div>
+      <div class="box"><h3>مشاكل ثانية</h3>${(r.others || []).length ? r.others.map(o => `<div class="other"><b>${B(esc(o.title))}</b><p>${B(esc(o.evidence))}</p><p>${B(esc(o.drill))}</p></div>`).join('') : '<p class="note">ما فيه غيرها حالياً.</p>'}</div>
+      ${tr ? `<div class="box" style="margin-top:14px"><h3>آخر 5 لعبات مقارنة باللي قبل</h3><div class="tr"><span class="h">المقياس</span><span class="h">قبل</span><span class="h">آخر 5</span><span class="h"></span>${tr}</div></div>` : ''}
+    </div></div>`;
+}
+function header() {
+  const st = S.state;
+  $('#st').textContent = st.indexing ? (st.index || 'أفهرس الـbeatmaps...') : st.status;
+  $('#live').classList.toggle('on', st.status == 'يتابع لعبك');
+  $('#mapnow').textContent = st.map || ''; $('#mapnow').dir = 'ltr';
+  $('#ov').checked = !!S.settings.overlay; $('#ix').textContent = st.index || '';
+  $('#repdot').innerHTML = S.report && S.report.id !== seenRep ? '<span class="navdot"></span>' : '';
+  if (!$('#p-rep').classList.contains('hide')) reportView();
+}
+async function tick() {
+  try {
+    S = await (await fetch('/api/state', { cache: 'no-store' })).json(); offline = false;
+  } catch (e) {
+    if (window.SAMPLE) {           // opened as a file: preview with sample data
+      offline = true;
+      const s = window.SAMPLE; s.id = 'sample'; s.set_id = s.set_id || 745312;
+      const rpt = window.SAMPLE_REPORT || null;
+      S = { state: { status: 'معاينة (بيانات تجريبية)', map: s.log_map || s.title, index: '' }, last: s, settings: { overlay: true },
+        history: [{ ...s }], best: [{ ...s, prev_best: { acc: 93.1 }, plays: 3 }], report: rpt, plays: 5, next_report_in: 5 };
+    } else { $('#st').textContent = 'البرنامج مقفل'; setTimeout(tick, 2000); return }
+  }
+  header(); tables(); render(false); window.dispatchEvent(new Event('coachdata'));
+  if (!offline) setTimeout(tick, 1500);
+}
+tick();
+const refit = () => { fit(); const c = $('#cv'), p = !view && S && S.last; if (c && p) scatter(c, p) };
+document.fonts && document.fonts.ready.then(refit);
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fit(); const p = view ? null : S && S.last; if (p && $('#cv')) scatter($('#cv'), p); else render(true) }, 80) });
+</script>
+</body>
+</html>

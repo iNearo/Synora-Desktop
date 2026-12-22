@@ -1,0 +1,61 @@
+(()=>{
+'use strict';
+const q=s=>document.querySelector(s), lab=q('#p-lab');
+const style=document.createElement('style'); style.textContent=`
+#setup{border:1px solid var(--line2);width:min(570px,94vw);margin:auto;padding:26px;border-radius:22px;background:radial-gradient(ellipse at top right,#442040,transparent 52%),var(--card);color:var(--fg);box-shadow:0 30px 110px #0008;max-height:95vh}
+#setup::backdrop{background:#080510c9;backdrop-filter:blur(7px)}
+#setup h2{font-size:24px}#setup p,#setup small,.lab-note{font-size:13px;color:#c8b1d0;line-height:1.7}
+#setup .row,.lab-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}#setup .row:first-child{margin-bottom:15px}
+#setup label{display:block;font-size:14px;margin:14px 0 6px}#setup input[type=checkbox]{accent-color:var(--pink);margin-inline-end:7px;width:16px;height:16px;vertical-align:middle}
+#setup input[type=text],#setup select,.lab-top select{background:var(--bg2);font:inherit;color:white;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;max-width:100%;min-width:0}#setup input[type=text]{width:100%;font-size:13px}#setup select{padding:6px 12px}#setup .finish{margin-top:17px}#setup #problem{color:#ffa0b6}#setup button,.lab-top button{border:1px solid var(--line2);padding:8px 14px;background:#26192c;font-size:14px;border-radius:10px}#setup button[type=submit],.lab-top button[aria-pressed=true]{border-color:#ed77ae;background:#ff76b7;color:#291021;font-weight:700}
+.lab-top{margin-bottom:16px}.lab-top select{max-width:40%;font-size:13px}.lab-top>div{display:flex;gap:6px}.lab-note{padding:15px 0}.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}.pick{border:1px solid var(--line);background:var(--card);border-radius:15px;overflow:hidden}.pick header{display:block;padding:40px 17px 15px;background:linear-gradient(transparent,#110d19ee),var(--art),linear-gradient(120deg,#823668,#311d58);background-position:center;background-size:cover;z-index:auto;overflow-wrap:anywhere}.pick p{font-size:14px;line-height:1.7;color:var(--fg2);padding:14px 16px}.pick small{color:#ffd6ed}.pick strong{display:block;font-size:20px;margin:5px 0}.lab-error{color:var(--pink2);padding:24px}`;document.head.append(style);
+let prefs={lang:'ar'}, lang='ar', meta={}, mode='review', chosen='', last='',run=0;
+const tr=(a,b)=>lang==='en'?b:a;
+const get=async url=>{const r=await fetch(url);if(!r.ok)throw Error(r.status);return r.json()};
+const dlg=document.createElement('dialog');dlg.id='setup';document.body.append(dlg);
+function form(draft){
+ const ar=lang==='ar';dlg.dir=ar?'rtl':'ltr';
+ dlg.innerHTML=`<form><div class="row"><img src="/logo.svg" width="47" alt="Synora"><select id="language" aria-label="Language"><option value="ar">العربية</option><option value="en">English</option></select></div>
+ <h2>${tr('اضبط Synora على لعبك','Set up Synora')}</h2><p>${tr('التحليل يتم على جهازك بعد نهاية كل ماب.','Replays are analysed locally after each play.')}</p>
+ <label for="folder">${tr('مجلد بيانات osu!lazer','osu!lazer data folder')}</label><input dir="ltr" type="text" id="folder" autocomplete="off"><small>${tr('اتركه فاضي للاكتشاف التلقائي. تغيير المسار يحتاج إعادة تشغيل التطبيق.','Leave blank for auto-detection. Restart Synora after changing paths.')}</small>
+ <div class="row"><div><label for="device">${tr('طريقة اللعب','Input device')}</label><select id="device"><option value="mouse">Mouse</option><option value="tablet">Tablet</option></select></div><div><label for="goal">${tr('هدف التدريب','Training goal')}</label><select id="goal"><option value="accuracy">${tr('رفع الدقة','Accuracy')}</option><option value="fc">Full Combo</option><option value="pp">Performance (PP)</option></select></div></div>
+ <label><input type="checkbox" id="autostart">${tr('انتظر osu! بعد تسجيل الدخول إلى ويندوز وافتح Synora مصغّرًا','Wait for osu! at Windows sign-in and start Synora minimized')}</label>
+ <label><input type="checkbox" id="updates">${tr('نزّل التحديثات تلقائيًا عند التشغيل وطبّقها للفتح الجاي','Automatically install updates at launch for the next restart')}</label><small>${tr('المصدر GitHub. الإصدارات الخاصة تتطلب صلاحية وصول وتسجيل دخول عبر gh.','Source: GitHub. Private releases require access and an authenticated gh CLI.')}</small>
+ <p id="problem" role="status"></p><div class="row finish"><button type="button" id="later">${tr('إغلاق','Close')}</button><button type="submit">${tr('حفظ ومتابعة','Save and continue')}</button></div></form>`;
+ const fields=()=>({...prefs,lang,device:q('#device').value,folder:q('#folder').value.trim(),goal:q('#goal').value,auto_start:q('#autostart').checked,updates:q('#updates').checked,overlay:S?.settings.overlay??prefs.overlay});
+ q('#folder').placeholder=meta.detected||'';q('#folder').value=draft.folder||'';q('#goal').value=draft.goal;q('#device').value=draft.device;q('#language').value=lang;q('#updates').checked=draft.updates;q('#autostart').checked=draft.auto_start;
+ q('#language').onchange=e=>{lang=e.target.value;form(fields())};q('#later').onclick=()=>dlg.close();
+ dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();const submit=dlg.querySelector('[type=submit]');submit.disabled=true;
+ try{let cfg=fields();const r=await fetch('/api/setup',{method:'POST',headers:{'Content-Type':'application/json','X-Synora':'1'},body:JSON.stringify(cfg)});const data=await r.json();if(data.error){q('#problem').textContent=data.error==='folder'?tr('حدّد مجلد اللعبة اللي فيه files وlogs.','Choose the folder containing files and logs.'):tr('تعذّر الحفظ. تأكد من صلاحيات المجلد.','Could not save settings. Check folder permissions.');return}
+ if(data.restart){location.hash='restart'}location.reload();
+ }catch{q('#problem').textContent=tr('تعذر حفظ الإعدادات','Could not save settings')}finally{submit.disabled=false}};
+}
+dlg.onclose=()=>lang=prefs.lang;
+function setup(){lang=prefs.lang;form(prefs);dlg.showModal()}
+q('#preferences').onclick=setup;
+function status(){const text={ready:tr('التحديث جاهز. أعد فتح Synora.','Update installed. Restart Synora.'),private:tr('تعذر الوصول للإصدار الخاص.','Private release unavailable.'),current:tr('النسخة محدثة','Up to date'),checking:tr('جاري التحقق من التحديثات','Checking for updates'),error:tr('تعذر التحديث','Update failed')};q('#ix').title=meta.running||'';let label=q('#build-info');if(!label){label=document.createElement('p');label.id='build-info';label.className='note';q('#preferences').after(label)}label.textContent=`Synora ${meta.version} · ${prefs.device} · ${prefs.goal} ${text[meta.update]||''}`}
+function cards(out,items){if(!Array.isArray(items)||!items.length){out.textContent=tr('ما لقينا مابات مناسبة. تأكد إن الفهرسة اكتملت.','No matching maps yet. Check indexing.');return}
+ const goal={accuracy:tr('الدقة','accuracy'),fc:'FC',pp:'PP'}[prefs.goal];out.innerHTML=`<h2>${tr('مابات من مكتبتك','From your collection')}</h2><p class="lab-note">${tr('هدفك','Goal')}: ${goal} · ${prefs.device} · ${tr('هذه اقتراحات تدريب، وليست توقعًا لنقاط الأداء.','Practice suggestions, not PP estimates.')}</p><div class="picks"></div>`;
+ for(const m of items){const box=document.createElement('article');box.className='pick';const id=Number(m.set_id);if(Number.isSafeInteger(id)&&id>0)box.style.setProperty('--art',`url(https://assets.ppy.sh/beatmaps/${id}/covers/card@2x.jpg)`);else box.style.setProperty('--art','none');box.innerHTML=`<header dir="ltr"><small>${esc(m.artist)}</small><strong>${esc(m.song)}</strong><bdi>${esc(m.diff)}</bdi> · OD ${esc(m.od)} · AR ${esc(m.ar)}</header><p>${esc(tr(m.reason_ar,m.reason_en))}</p>`;out.querySelector('.picks').append(box)}
+}
+async function display(){
+ const seq=++run;if(!S||lab.classList.contains('hide'))return;
+ const h=S.history||[];if(!h.some(x=>x.id===chosen))chosen=h[0]?.id||'';
+ const tabs=[['review',tr('الإعادة والخريطة','Replay & heatmap')],['progress',tr('المهارات والتطور','Skills & progress')],['training',tr('مابات مقترحة','Practice maps')]];
+ lab.dir=tr('rtl','ltr');lab.innerHTML=`<div class="lab-top"><div>${tabs.map(([key,title])=>`<button data-mode="${key}" aria-pressed="${key===mode}">${title}</button>`).join('')}</div><select dir="ltr" aria-label="Play" ${mode==='progress'?'hidden':''}></select></div><div class="lab-content"></div>`;
+ const sel=lab.querySelector('select'),out=lab.querySelector('.lab-content');for(const p of h)sel.add(new Option(`${p.song||p.title} · ${p.diff||''} · ${p.acc}% · ${new Date(p.when*1000).toLocaleString()}`,p.id));sel.value=chosen;sel.onchange=()=>{chosen=sel.value;display()};
+ lab.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;display()});
+ out.textContent=tr('جاري التحليل…','Analysing…');
+ try{if(mode==='progress'){const data=await get('/api/progress');if(seq===run)window.progressView(out,data,lang);return}
+ if(!chosen){out.textContent=tr('خلّص ماب أول عشان نحلل لعبك.','Finish a play to begin.');return}
+ if(mode==='training'){const data=await get('/api/training?id='+encodeURIComponent(chosen));if(seq===run)cards(out,data);return}
+ const p=await getPlay(chosen);if(seq===run)await window.reviewView(out,p,lang);
+ }catch(e){if(seq===run){out.className='lab-error';out.textContent=tr('تعذر التحليل، تأكد من توفر الماب والريبلاي.','Analysis unavailable. Check the map and replay.');console.error(e)}}
+}
+window.openReview=()=>{mode='review';chosen=view||S?.last?.id;go('lab')};
+window.addEventListener('pagechange',e=>{if(e.detail==='lab')display();else{++run;lab.replaceChildren()}});
+window.addEventListener('coachdata',()=>{if(last!==S.last?.id){last=S.last?.id;chosen=last;view=null;display()}});
+(async()=>{meta=await get('/api/setup');prefs=meta.prefs;lang=prefs.lang;last=S?.last?.id;window.setCoachLang(lang);q('button[data-p=lab]').textContent=tr('التدريب','Training');q('#preferences').textContent=tr('اللغة وإعدادات التدريب','Language & coaching setup');status();if(!prefs.configured)setup();if(location.hash==='#restart'){go('set');q('#build-info').textContent=tr('تم الحفظ. أقفل Synora وافتحه من جديد لتغيير المجلد.','Saved. Restart Synora to switch folders.');history.replaceState(null,'','/')}
+ if(prefs.updates)setTimeout(async()=>{meta=await get('/api/setup');status()},20000);
+})();
+})();

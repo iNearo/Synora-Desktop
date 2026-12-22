@@ -1,0 +1,12 @@
+pub mod analysis;
+pub mod beatmap;
+pub mod coach;
+pub mod desktop;
+pub mod judge;
+pub mod osr;
+pub mod report;
+pub mod server;
+pub mod lab;
+pub mod review;
+pub mod skills;
+pub mod training;

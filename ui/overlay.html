@@ -1,0 +1,44 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Rubik';src:url(/fonts/Rubik-latin-400.woff2) format('woff2')}
+@font-face{font-family:'Plex';src:url(/fonts/IBMPlexSansArabic-arabic-500.woff2) format('woff2')}
+html,body,body *{pointer-events:none;cursor:none;user-select:none}
+html,body{margin:0;background:transparent;overflow:hidden}
+.card{margin:10px;background:rgba(23,15,28,.94);border:1px solid #4d2f55;border-radius:16px;padding:14px 16px;color:#fff;
+  font-family:'Rubik','Plex','Segoe UI',sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(255,102,170,.15) inset;
+  opacity:0;transform:translateY(8px);transition:.25s}
+.card.on{opacity:1;transform:none}
+.top{display:flex;align-items:center;gap:10px}
+.logo{width:26px;height:26px}
+.acc{font-size:20px;font-weight:700}
+.chips{display:flex;gap:6px;margin-inline-start:auto;direction:ltr}
+.chip{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:#140c18;border:1px solid #3a2440;color:#eadfee}
+.chip.m{color:#ff4d6a;border-color:rgba(255,77,106,.5)}
+.tip{font-size:13px;line-height:1.7;color:#eadfee;margin-top:8px;padding-inline-start:10px;border-inline-start:3px solid #ff66aa}
+bdi{direction:ltr;unicode-bidi:isolate}
+</style></head><body>
+<div class="card" id="c"><div class="top"><img class="logo" src="/logo.svg"><span class="acc" id="acc"></span>
+<div class="chips" id="chips"></div></div><div id="tips"></div></div>
+<script src="/english.js"></script><script>
+async function overlayLanguage(){try{const {prefs}=await (await fetch('/api/setup')).json();window.setCoachLang(prefs.lang)}catch{}}
+overlayLanguage();
+const B=t=>String(t).replace(/[+\-]?[A-Za-z0-9][A-Za-z0-9.%]*(?:\s+[+\-]?[A-Za-z0-9][A-Za-z0-9.%]*)*/g,'<bdi dir="ltr">$&</bdi>');
+let timer;
+function scheduleReport(r){clearTimeout(timer);timer=setTimeout(()=>showReport(r),9000)}
+function show(p){
+  overlayLanguage();
+  clearTimeout(timer);
+  acc.innerHTML='<bdi>'+p.acc.toFixed(2)+'%</bdi>';
+  chips.innerHTML=`<span class="chip">UR ${p.ur}</span><span class="chip">${(p.mean>0?'+':'')+p.mean}ms</span><span class="chip m">Miss ${p.miss}</span>`;
+  tips.innerHTML=p.tips.slice(0,2).map(t=>`<div class="tip">${B(t)}</div>`).join('');
+  c.classList.add('on');
+}
+function showReport(r){
+  if(!r.main){return}
+  acc.textContent='تقرير بعد '+r.plays+' لعبات';
+  chips.innerHTML='';
+  tips.innerHTML=`<div class="tip"><b>${B(r.main.title)}</b><br>${B(r.main.evidence)}</div><div class="tip" style="border-color:#66ccff">${B(r.main.drill)}</div>`;
+  c.classList.add('on');
+}
+function hide(){clearTimeout(timer);c.classList.remove('on')}
+</script></body></html>
