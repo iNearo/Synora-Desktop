@@ -19,6 +19,14 @@ const FONTS: &[(&str, &[u8])] = &[
     ("Rubik-latin-400.woff2", include_bytes!("../ui/fonts/Rubik-latin-400.woff2")),
 ];
 
+const LEGAL: &[(&str, &str)] = &[
+    ("license", include_str!("../LICENSE")),
+    ("credits", include_str!("../CREDITS.md")),
+    ("notices", include_str!("../THIRD-PARTY-NOTICES.txt")),
+    ("plex", include_str!("../ui/fonts/ibmplexsansarabic-OFL.txt")),
+    ("rubik", include_str!("../ui/fonts/rubik-OFL.txt")),
+];
+
 fn hdr(k: &str, v: &str) -> Header { Header::from_bytes(k.as_bytes(), v.as_bytes()).unwrap() }
 
 pub fn start(coach: Shared, idx: Arc<Mutex<BeatmapIndex>>) -> u16 {
@@ -53,6 +61,11 @@ pub fn start(coach: Shared, idx: Arc<Mutex<BeatmapIndex>>) -> u16 {
                 (Method::Get,"/progress.js")=>js(include_str!("../ui/progress.js")),
                 (Method::Get,"/review.js")=>js(include_str!("../ui/review.js")),
                 (Method::Get,"/english.js")=>js(include_str!("../ui/english.js")),
+                // Rights travel inside the exe, so a standalone Synora.exe carries every notice.
+                (Method::Get,p) if p.starts_with("/legal/")=>match LEGAL.iter().find(|(n,_)|p=="/legal/".to_owned()+n) {
+                    Some((_,t))=>Response::from_data(t.as_bytes().to_vec()).with_header(hdr("Content-Type","text/plain; charset=utf-8")),
+                    None=>Response::from_data(b"not found".to_vec()).with_status_code(404),
+                },
                 (Method::Get, "/") | (Method::Get, "/index.html") =>
                     Response::from_data(INDEX.as_bytes().to_vec()).with_header(hdr("Content-Type", "text/html; charset=utf-8")),
                 (Method::Get, "/logo.svg") => Response::from_data(LOGO.as_bytes().to_vec()).with_header(hdr("Content-Type", "image/svg+xml")),

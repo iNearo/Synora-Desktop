@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/banner.svg" alt="Synora — replay coaching for osu!lazer standard"></p>
 
-<p align="center"><a href="https://github.com/iNearo/Synora-Desktop/releases/latest/download/Synora.zip"><b>Download for Windows</b></a> · <a href="#english">English</a> · <a href="#credits">Credits</a> · <a href="LICENSE">License</a></p>
+<p align="center"><a href="https://github.com/iNearo/Synora-Desktop/releases/latest/download/Synora.exe"><b>Download Synora.exe</b></a> · <a href="https://github.com/iNearo/Synora-Desktop/releases/latest/download/Synora.zip">ZIP</a> · <a href="#english">English</a> · <a href="#credits">Credits</a> · <a href="LICENSE">License</a></p>
 
 <div dir="rtl">
 
@@ -18,11 +18,11 @@
 | 🌐 **عربي وإنجليزي** | إعداد سريع لأول تشغيل واكتشاف مجلد اللعبة |
 
 ### التشغيل
-1. حمّل `Synora.zip` وفك الضغط.
-2. شغّل `Synora.exe` واختر اللغة وجهاز اللعب وهدفك.
+1. حمّل `Synora.exe` (أو `Synora.zip` إذا تبي الملفات معه).
+2. شغّله واختر اللغة وجهاز اللعب وهدفك.
 3. انتظر فهرسة المابات أول مرة، ثم خلّ البرنامج مفتوح والعب ماب كاملة في osu!lazer standard.
 
-> يقرأ Synora سجلات اللعبة وملفات الريبلاي والمابات فقط، ولا يقرأ ذاكرة اللعبة. أسباب الميسات ودرجات المهارات تقديرية. البرنامج غير موقّع، لذلك قد يطلب ويندوز تأكيد التشغيل.
+> يقرأ Synora سجلات اللعبة وملفات الريبلاي والمابات فقط، ولا يقرأ ذاكرة اللعبة. أسباب الميسات ودرجات المهارات تقديرية. البرنامج غير موقّع، لذلك قد يطلب ويندوز تأكيد التشغيل. الحقوق والتراخيص كاملة داخل البرنامج من الإعدادات.
 
 </div>
 
@@ -49,6 +49,6 @@ cargo build --locked --release --bin live_osu_coach
 <a id="credits"></a>
 ## Rights & credits
 
-**© 2026 [iNearo](https://github.com/iNearo).** Contributors retain rights to their original contributions. Synora may be used, studied, modified and shared for free with credit preserved. Selling it, charging for access or removing attribution is not allowed. See [LICENSE](LICENSE). Third-party components keep their own licenses. See [CREDITS](CREDITS.md) and [notices](THIRD-PARTY-NOTICES.txt).
+**© 2026 [iNearo](https://github.com/iNearo).** Contributors retain rights to their original contributions. Synora may be used, studied, modified and shared for free with credit preserved. Selling it, charging for access or removing attribution is not allowed. See [LICENSE](LICENSE). The full license and notices are also built into the app under Settings → Rights & licenses. Third-party components keep their own licenses. See [CREDITS](CREDITS.md) and [notices](THIRD-PARTY-NOTICES.txt).
 
 Synora is an independent community project, not affiliated with or endorsed by ppy or osu!. osu!, songs, beatmaps and artwork belong to their respective owners.

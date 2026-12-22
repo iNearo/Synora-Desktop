@@ -33,6 +33,18 @@ function form(draft){
 dlg.onclose=()=>lang=prefs.lang;
 function setup(){lang=prefs.lang;form(prefs);dlg.showModal()}
 q('#preferences').onclick=setup;
+const legal=document.createElement('dialog');legal.id='legal-view';document.body.append(legal);
+const legalCss=document.createElement('style');legalCss.textContent=`#legal-view{margin:auto;inset:0;border:1px solid var(--line2);width:min(860px,94vw);height:min(720px,90vh);padding:0;border-radius:18px;background:var(--card);color:var(--fg);box-shadow:0 30px 110px #0008}#legal-view::backdrop{background:#080510c9;backdrop-filter:blur(7px)}#legal-view .lg{display:flex;flex-direction:column;height:100%}#legal-view .lh{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}#legal-view .lh b{margin-inline-end:auto;font-size:16px}#legal-view .lh button{border:1px solid var(--line2);padding:6px 12px;background:#26192c;font-size:13px;border-radius:9px}#legal-view .lh button[aria-pressed=true]{background:#ff76b7;color:#291021;border-color:#ed77ae;font-weight:700}#legal-view pre{flex:1;margin:0;padding:16px 18px;overflow:auto;white-space:pre-wrap;font:12.5px/1.6 Consolas,monospace;color:var(--fg2);direction:ltr;text-align:left}`;document.head.append(legalCss);
+async function openLegal(which='license'){
+ const tabs=[['license',tr('ترخيص Synora','Synora license')],['credits',tr('الحقوق والمساهمون','Credits')],['notices',tr('تراخيص المكتبات','Library notices')],['plex','IBM Plex Sans Arabic'],['rubik','Rubik']];
+ legal.dir=tr('rtl','ltr');
+ legal.innerHTML=`<div class="lg"><div class="lh"><b>${tr('الحقوق والتراخيص','Rights & licenses')} · <bdi dir="ltr">© 2026 iNearo</bdi></b>${tabs.map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===which}">${t}</button>`).join('')}<button data-close>✕</button></div><pre>${tr('جاري التحميل…','Loading…')}</pre></div>`;
+ legal.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>openLegal(b.dataset.k));
+ legal.querySelector('[data-close]').onclick=()=>legal.close();
+ if(!legal.open)legal.showModal();
+ try{const r=await fetch('/legal/'+which);if(!r.ok)throw 0;legal.querySelector('pre').textContent=await r.text()}catch{legal.querySelector('pre').textContent=tr('تعذر عرض الملف.','Could not load this file.')}
+}
+q('#legal').onclick=()=>openLegal();
 function status(){const text={ready:tr('التحديث جاهز. أعد فتح Synora.','Update installed. Restart Synora.'),private:tr('تعذر الوصول للإصدار الخاص.','Private release unavailable.'),current:tr('النسخة محدثة','Up to date'),checking:tr('جاري التحقق من التحديثات','Checking for updates'),error:tr('تعذر التحديث','Update failed')};q('#ix').title=meta.running||'';let label=q('#build-info');if(!label){label=document.createElement('p');label.id='build-info';label.className='note';q('#preferences').after(label)}label.textContent=`Synora ${meta.version} · ${prefs.device} · ${prefs.goal} ${text[meta.update]||''}`}
 function cards(out,items){if(!Array.isArray(items)||!items.length){out.textContent=tr('ما لقينا مابات مناسبة. تأكد إن الفهرسة اكتملت.','No matching maps yet. Check indexing.');return}
  const goal={accuracy:tr('الدقة','accuracy'),fc:'FC',pp:'PP'}[prefs.goal];out.innerHTML=`<h2>${tr('مابات من مكتبتك','From your collection')}</h2><p class="lab-note">${tr('هدفك','Goal')}: ${goal} · ${prefs.device} · ${tr('هذه اقتراحات تدريب، وليست توقعًا لنقاط الأداء.','Practice suggestions, not PP estimates.')}</p><div class="picks"></div>`;
@@ -55,7 +67,7 @@ async function display(){
 window.openReview=()=>{mode='review';chosen=view||S?.last?.id;go('lab')};
 window.addEventListener('pagechange',e=>{if(e.detail==='lab')display();else{++run;lab.replaceChildren()}});
 window.addEventListener('coachdata',()=>{if(last!==S.last?.id){last=S.last?.id;chosen=last;view=null;display()}});
-(async()=>{meta=await get('/api/setup');prefs=meta.prefs;lang=prefs.lang;last=S?.last?.id;window.setCoachLang(lang);q('button[data-p=lab]').textContent=tr('التدريب','Training');q('#preferences').textContent=tr('اللغة وإعدادات التدريب','Language & coaching setup');status();if(!prefs.configured)setup();if(location.hash==='#restart'){go('set');q('#build-info').textContent=tr('تم الحفظ. أقفل Synora وافتحه من جديد لتغيير المجلد.','Saved. Restart Synora to switch folders.');history.replaceState(null,'','/')}
+(async()=>{meta=await get('/api/setup');prefs=meta.prefs;lang=prefs.lang;last=S?.last?.id;window.setCoachLang(lang);q('button[data-p=lab]').textContent=tr('التدريب','Training');q('#preferences').textContent=tr('اللغة وإعدادات التدريب','Language & coaching setup');q('#legal').textContent=tr('الحقوق والتراخيص','Rights & licenses');status();if(!prefs.configured)setup();if(location.hash==='#restart'){go('set');q('#build-info').textContent=tr('تم الحفظ. أقفل Synora وافتحه من جديد لتغيير المجلد.','Saved. Restart Synora to switch folders.');history.replaceState(null,'','/')}
  if(prefs.updates)setTimeout(async()=>{meta=await get('/api/setup');status()},20000);
 })();
 })();
